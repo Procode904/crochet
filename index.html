@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crochet Bloom</title>
+  <style>
+    :root {
+      --bg: #e9e0d5;
+      --bg-soft: #efe7dd;
+      --surface: rgba(255, 255, 255, 0.48);
+      --surface-strong: rgba(255, 255, 255, 0.62);
+      --text: #5a1d1f;
+      --text-soft: #7a4a4c;
+      --primary: #7e2728;
+      --primary-dark: #651d1f;
+      --secondary: #e38888;
+      --secondary-dark: #c86f72;
+      --border: rgba(126, 39, 40, 0.14);
+      --shadow: 0 18px 45px rgba(90, 29, 31, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --container: 1180px;
+      --transition: 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(227, 136, 136, 0.15), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(126, 39, 40, 0.08), transparent 30%),
+        linear-gradient(180deg, #ede4da 0%, #e7ddd1 100%);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(92%, var(--container));
+      margin: 0 auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 170px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.97rem;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(126, 39, 40, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-3px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.42);
+      color: var(--text);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.68);
+      transform: translateY(-3px);
+    }
+
+    .section-label {
+      display: inline-block;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(233, 224, 213, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(126, 39, 40, 0.08);
+    }
+
+    .nav-wrap {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 10px 20px rgba(90, 29, 31, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-text strong {
+      font-size: 1.08rem;
+      color: var(--primary-dark);
+      letter-spacing: 0.01em;
+    }
+
+    .brand-text span {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--text-soft);
+      font-weight: 700;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary-dark);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -8px;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .menu-toggle span,
+    .menu-toggle::before,
+    .menu-toggle::after {
+      content: "";
+      position: absolute;
+      left: 11px;
+      width: 24px;
+      height: 2px;
+      background: var(--primary-dark);
+      transition: var(--transition);
+    }
+
+    .menu-toggle::before { top: 15px; }
+    .menu-toggle span { top: 22px; }
+    .menu-toggle::after { top: 29px; }
+
+    .menu-toggle.active span {
+      opacity: 0;
+    }
+
+    .menu-toggle.active::before {
+      top: 22px;
+      transform: rotate(45deg);
+    }
+
+    .menu-toggle.active::after {
+      top: 22px;
+      transform: rotate(-45deg);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 80px 0 64px;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 320px;
+      height: 320px;
+      top: -70px;
+      left: -110px;
+      background: radial-gradient(circle, rgba(227, 136, 136, 0.15), transparent 65%);
+    }
+
+    .hero::after {
+      width: 360px;
+      height: 360px;
+      right: -120px;
+      bottom: -60px;
+      background: radial-gradient(circle, rgba(126, 39, 40, 0.08), transparent 65%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(2.7rem, 6vw, 5rem);
+      line-height: 1.03;
+      margin-bottom: 18px;
+      max-width: 760px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-content p {
+      max-width: 620px;
+      color: var(--text-soft);
+      font-size: 1.06rem;
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-note::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--secondary);
+      box-shadow: 0 0 0 6px rgba(227, 136, 136, 0.16);
+    }
+
+    .hero-card {
+      position: relative;
+      padding: 26px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.24) 100%);
+      border: 1px solid rgba(126, 39, 40, 0.1);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(227, 136, 136, 0.18), transparent 40%),
+        radial-gradient(circle at bottom right, rgba(126, 39, 40, 0.09), transparent 32%);
+      pointer-events: none;
+    }
+
+    .hero-card-inner {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(126, 39, 40, 0.1);
+      border-radius: 24px;
+      padding: 26px;
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(227, 136, 136, 0.2);
+      border: 1px solid rgba(126, 39, 40, 0.1);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .mini-panel {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(126, 39, 40, 0.09);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .mini-panel h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .mini-panel p {
+      color: var(--text-soft);
+      font-size: 0.94rem;
+    }
+
+    .logo-showcase {
+      margin: 22px auto;
+      width: min(100%, 360px);
+      aspect-ratio: 1 / 1;
+      border-radius: 28px;
+      background: rgba(233, 224, 213, 0.95);
+      border: 1px solid rgba(126, 39, 40, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.32);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .logo-showcase img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 18px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    /* About preview */
+    .intro {
+      padding: 30px 0 90px;
+    }
+
+    .intro-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .info-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0.26));
+      border: 1px solid rgba(126, 39, 40, 0.1);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      backdrop-filter: blur(10px);
+    }
+
+    .info-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    .info-card p {
+      color: var(--text-soft);
+      margin-bottom: 12px;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .quick-link {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(227, 136, 136, 0.17);
+      color: var(--primary-dark);
+      border: 1px solid rgba(126, 39, 40, 0.09);
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    .quick-link:hover {
+      transform: translateY(-2px);
+      background: rgba(227, 136, 136, 0.25);
+    }
+
+    /* Footer */
+    .footer {
+      padding: 28px 0 36px;
+      border-top: 1px solid rgba(126, 39, 40, 0.08);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .footer-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .footer-text {
+      color: var(--text-soft);
+      max-width: 760px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .intro-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card-inner {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 840px) {
+      .menu-toggle {
+        display: inline-block;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: calc(100% + 1px);
+        left: 0;
+        right: 0;
+        background: rgba(233, 224, 213, 0.96);
+        backdrop-filter: blur(12px);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        padding: 12px 4%;
+        border-bottom: 1px solid rgba(126, 39, 40, 0.08);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+      }
+
+      .nav-links.open {
+        max-height: 360px;
+      }
+
+      .nav-links li {
+        width: 100%;
+      }
+
+      .nav-links a {
+        display: block;
+        width: 100%;
+        padding: 14px 0;
+      }
+
+      .nav-links a::after {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero {
+        padding-top: 56px;
+      }
+
+      .hero-actions,
+      .quick-links,
+      .mini-grid,
+      .footer-wrap {
+        flex-direction: column;
+      }
+
+      .mini-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .btn,
+      .quick-link {
+        width: 100%;
+      }
+
+      .brand-text span {
+        display: none;
+      }
+
+      .hero-content h1 {
+        font-size: 2.4rem;
+      }
+
+      .hero-card,
+      .info-card {
+        padding: 20px;
+      }
+
+      .hero-card-inner {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <img src="logo.jpg" alt="Crochet Bloom Logo" class="brand-logo" />
+        <div class="brand-text">
+          <strong>Crochet Bloom</strong>
+          <span>Handmade beauty and creative crochet</span>
+        </div>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link active">Home</a></li>
+        <li><a href="about.html" class="nav-link">About</a></li>
+        <li><a href="products.html" class="nav-link">Products</a></li>
+        <li><a href="learn.html" class="nav-link">Learn</a></li>
+        <li><a href="contact.html" class="nav-link">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <span class="section-label">Crochet Bloom</span>
+          <h1>Where handmade elegance meets soft, creative crochet style.</h1>
+          <p>
+            Crochet Bloom is a warm and modern website that brings together the beauty of handmade crochet,
+            thoughtful design, and an inviting visual experience. Explore the website and move easily to each section
+            through dedicated pages designed for products, learning, and contact.
+          </p>
+
+          <div class="hero-actions">
+            <a href="products.html" class="btn btn-primary">Explore Products</a>
+            <a href="learn.html" class="btn btn-secondary">Start Learning</a>
+            <a href="contact.html" class="btn btn-secondary">Contact Us</a>
+          </div>
+
+          <div class="hero-note">
+            your favorite crochet website
+          </div>
+        </div>
+
+        <div class="hero-card reveal">
+          <div class="hero-card-inner">
+            <div>
+              <div class="hero-card-top">
+                <h2 style="font-size: 1.35rem;">Crafted Identity</h2>
+                <span class="badge">Soft Palette</span>
+              </div>
+
+              <div class="mini-panel">
+                <h3>Elegant Visual Direction</h3>
+                <p>
+                  The homepage uses a soft handmade-inspired color palette with warm neutrals, deep burgundy,
+                  and gentle pink tones to reflect the identity of the brand.
+                </p>
+              </div>
+
+              <div class="logo-showcase">
+                <img src="logo.jpg" alt="Crochet Bloom Main Logo" />
+              </div>
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-panel">
+                <h3>Products Page</h3>
+                <p>A separate space for showcasing handmade crochet items in a clean product layout.</p>
+              </div>
+              <div class="mini-panel">
+                <h3>Learning Page</h3>
+                <p>A dedicated page for crochet lessons, tips, and beginner-friendly tutorials.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro">
+      <div class="container intro-wrap">
+        <div class="info-card reveal">
+          <span class="section-label">Why Choose Crochet Bloom</span>
+          <h2>Crochet Bloom brings together two important experiences in one place:</h2>
+          <p>
+             learning crochet and exploring handmade products. The page is designed to help visitors understand the website quickly and move easily to the sections they need.
+          </p>
+          <p>
+            Users can discover crochet items, view product details and prices, and access simple learning resources that support beginners and intermediate learners. The design is clear, attractive, and suitable for a creative handmade brand.
+          </p>
+        </div>
+
+        <div class="info-card reveal">
+          <span class="section-label">Quick Navigation</span>
+          <h2>Move to other pages easily.</h2>
+          <p>
+            These buttons are prepared so you can move between pages smoothly.
+          </p>
+          <div class="quick-links">
+            <a href="about.html" class="quick-link">Open About Page</a>
+            <a href="products.html" class="quick-link">Open Products Page</a>
+            <a href="learn.html" class="quick-link">Open Learn Page</a>
+            <a href="contact.html" class="quick-link">Open Contact Page</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-wrap">
+      <div class="footer-brand">Crochet Bloom</div>
+      <p class="footer-text">
+        A soft and elegant crochet website homepage designed to introduce the brand and guide visitors to separate pages for products, learning, and contact.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    const revealItems = document.querySelectorAll('.reveal');
+
+    menuToggle.addEventListener('click', () => {
+      menuToggle.classList.toggle('active');
+      navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', menuToggle.classList.contains('active'));
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealItems.forEach(item => observer.observe(item));
+  </script>
+</body>
+</html>
